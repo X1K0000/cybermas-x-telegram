@@ -26,6 +26,7 @@ jobs:
           X_USERNAME: ${{ secrets.X_USERNAME }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
         run: python bot.py
       - name: Guardar o último post visto
         run: |
