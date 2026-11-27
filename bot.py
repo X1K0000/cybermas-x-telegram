@@ -10,6 +10,7 @@ X_BEARER = os.environ["X_BEARER_TOKEN"]
 X_USERNAME = os.environ["X_USERNAME"].lstrip("@")
 TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
+TG_THREAD = os.environ.get("TELEGRAM_THREAD_ID", "").strip()
 INCLUDE_REPLIES = os.environ.get("INCLUDE_REPLIES", "nao").lower() in ("sim", "yes", "1")
 STATE_FILE = "state.json"
 
@@ -36,11 +37,14 @@ def x_get(path, params=None):
 
 
 def send_telegram(text):
-    data = urllib.parse.urlencode({
+    fields = {
         "chat_id": TG_CHAT,
         "text": text,
         "disable_web_page_preview": "false",
-    }).encode()
+    }
+    if TG_THREAD:
+        fields["message_thread_id"] = TG_THREAD  # tópico "Posts" do grupo
+    data = urllib.parse.urlencode(fields).encode()
     http_json(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage", data=data)
 
 
