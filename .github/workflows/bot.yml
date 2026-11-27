@@ -1,0 +1,35 @@
+name: X para Telegram
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # de 5 em 5 minutos
+  workflow_dispatch:         # botão "Run workflow" para testar à mão
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x-telegram
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Procurar posts novos e enviar para o Telegram
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_USERNAME: ${{ secrets.X_USERNAME }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bot.py
+      - name: Guardar o último post visto
+        run: |
+          git config user.name "x-telegram-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "Atualizar último post" && git push)
